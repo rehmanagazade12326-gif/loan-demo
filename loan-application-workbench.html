@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan application workbench</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-page:#F3F4F6; --surface:#FFFFFF; --surface-muted:#F8F9FA;
+  --border:#E3E5E8; --border-strong:#C9CCD1;
+  --text-primary:#1F2430; --text-secondary:#5B6472; --text-muted:#8B93A0;
+  --accent-50:#E1F5EE; --accent-100:#9FE1CB; --accent-600:#0F6E56; --accent-800:#085041;
+  --success-bg:#E1F5EE; --success-text:#085041; --success-border:#5DCAA5;
+  --font:'Inter', system-ui, -apple-system, sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg-page); color:var(--text-primary); font-family:var(--font); font-size:15px; line-height:1.5; }
+.wrapper{ max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+.bank-header{ display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+.bank-mark{ width:32px; height:32px; border-radius:8px; background:var(--accent-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; }
+.bank-name{ font-size:15px; font-weight:600; }
+.bank-sub{ font-size:12px; color:var(--text-secondary); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px 32px; }
+.app-meta{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:28px; flex-wrap:wrap; gap:12px; }
+.app-id-label{ font-size:13px; color:var(--text-secondary); margin:0 0 2px; }
+.app-id{ font-size:19px; font-weight:600; margin:0; }
+.app-date{ font-size:12px; color:var(--text-muted); margin:6px 0 0; text-align:right; }
+.status-badge{ display:inline-block; font-size:12px; font-weight:500; padding:5px 12px; border-radius:6px; border:1px solid var(--border-strong); color:var(--text-secondary); background:var(--surface-muted); }
+.status-badge.submitted{ background:var(--success-bg); color:var(--success-text); border-color:var(--success-border); }
+.stepper{ position:relative; margin-bottom:32px; }
+.stepper-line{ position:absolute; top:16px; left:30px; right:30px; height:1px; background:var(--border-strong); }
+.stepper-row{ position:relative; display:flex; justify-content:space-between; }
+.step-item{ display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; flex:1; }
+.step-circle{ width:32px; height:32px; border-radius:50%; background:var(--surface); border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; color:var(--text-secondary); position:relative; z-index:1; }
+.step-circle.active{ background:var(--accent-50); border-color:var(--accent-600); color:var(--accent-800); }
+.step-circle.complete{ background:var(--success-bg); border-color:var(--success-border); color:var(--success-text); }
+.step-label{ font-size:12px; color:var(--text-secondary); text-align:center; }
+.step-label.active{ color:var(--text-primary); font-weight:500; }
+.step-section{ display:none; }
+.step-section.active{ display:block; }
+.section-title{ font-size:17px; font-weight:600; margin:0 0 18px; }
+.subsection-title{ font-size:13px; font-weight:600; color:var(--text-secondary); margin:24px 0 14px; padding-top:18px; border-top:1px solid var(--border); }
+.field-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px 20px; margin-bottom:22px; }
+.field label{ display:block; font-size:13px; color:var(--text-secondary); margin-bottom:6px; font-weight:500; }
+input, select, textarea{ width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:9px 12px; font-size:14px; font-family:var(--font); color:var(--text-primary); background:var(--surface); transition:border-color .15s; }
+input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--accent-600); box-shadow:0 0 0 3px var(--accent-50); }
+textarea{ resize:vertical; min-height:64px; }
+.checklist{ display:flex; flex-direction:column; gap:12px; margin-bottom:22px; }
+.checklist label{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-primary); cursor:pointer; }
+.checklist input{ width:auto; accent-color:var(--accent-600); }
+.tenure-row{ display:flex; gap:8px; }
+.footer-nav{ display:flex; justify-content:space-between; align-items:center; margin-top:28px; padding-top:20px; border-top:1px solid var(--border); }
+button{ font-family:var(--font); font-size:14px; font-weight:500; padding:9px 18px; border-radius:6px; cursor:pointer; transition:all .15s; border:1px solid var(--border-strong); }
+.btn-secondary{ background:var(--surface); color:var(--text-primary); }
+.btn-secondary:hover{ background:var(--surface-muted); }
+.btn-primary{ background:var(--accent-600); border-color:var(--accent-600); color:#fff; }
+.btn-primary:hover{ background:var(--accent-800); border-color:var(--accent-800); }
+.btn-group{ display:flex; gap:10px; }
+.btn-back:disabled{ opacity:0.4; cursor:not-allowed; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="bank-header">
+    <div class="bank-mark"><i class="ti ti-building-bank"></i></div>
+    <div>
+      <div class="bank-name">Meridian Bank</div>
+      <div class="bank-sub">Loan application workbench</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="app-meta">
+      <div>
+        <p class="app-id-label">Application ID</p>
+        <p class="app-id">LN-2026-04821</p>
+      </div>
+      <div>
+        <span class="status-badge" id="status-badge">Draft</span>
+        <p class="app-date">Opened 26 Jun 2026</p>
+      </div>
+    </div>
+
+    <div class="stepper">
+      <div class="stepper-line"></div>
+      <div class="stepper-row">
+        <div class="step-item" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Applicant</span>
+        </div>
+        <div class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Income</span>
+        </div>
+        <div class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Loan details</span>
+        </div>
+        <div class="step-item" data-step="4">
+          <div class="step-circle">4</div>
+          <span class="step-label">Documents</span>
+        </div>
+        <div class="step-item" data-step="5">
+          <div class="step-circle">5</div>
+          <span class="step-label">Review</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="1">
+      <p class="section-title">Applicant information</p>
+      <div class="field-grid">
+        <div class="field"><label>Branch</label><select><option>Nasimi branch</option><option>Yasamal branch</option><option>Khatai branch</option><option>Narimanov branch</option></select></div>
+        <div class="field"><label>Customer type</label><select><option>New to bank</option><option>Existing customer</option></select></div>
+        <div class="field"><label>Application date</label><input type="date" value="2026-06-26"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>First name</label><input type="text" placeholder="Jordan"></div>
+        <div class="field"><label>Last name</label><input type="text" placeholder="Reyes"></div>
+        <div class="field"><label>Date of birth</label><input type="date"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Gender</label><select><option>Female</option><option>Male</option><option>Other</option></select></div>
+        <div class="field"><label>Marital status</label><select><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+        <div class="field"><label>Nationality</label><select><option>Azerbaijan</option><option>Turkey</option><option>Georgia</option><option>Other</option></select></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>National ID / passport number</label><input type="text" placeholder="AZE1234567"></div>
+        <div class="field"><label>Mobile number</label><input type="tel" placeholder="+994 50 123 45 67"></div>
+        <div class="field"><label>Email</label><input type="email" placeholder="name@email.com"></div>
+      </div>
+      <div class="field">
+        <label>Residential address</label>
+        <textarea rows="2" placeholder="Street, building, apartment, city"></textarea>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="2">
+      <p class="section-title">Employment and income</p>
+      <div class="field-grid">
+        <div class="field"><label>Employment status</label><select><option>Salaried</option><option>Self-employed</option><option>Business owner</option><option>Retired</option><option>Unemployed</option></select></div>
+        <div class="field"><label>Employer or business name</label><input type="text" placeholder="Acme LLC"></div>
+        <div class="field"><label>Job title</label><input type="text" placeholder="Operations manager"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Years at current job</label><input type="number" min="0" placeholder="3"></div>
+        <div class="field"><label>Monthly gross income (AZN)</label><input type="number" min="0" placeholder="2400"></div>
+        <div class="field"><label>Monthly net income (AZN)</label><input type="number" min="0" placeholder="2050"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Other monthly income (AZN)</label><input type="number" min="0" placeholder="0"></div>
+        <div class="field"><label>Existing monthly debt obligations (AZN)</label><input type="number" min="0" placeholder="150"></div>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="3">
+      <p class="section-title">Loan details</p>
+      <div class="field-grid">
+        <div class="field"><label>Loan type</label><select><option>Personal loan</option><option>Auto loan</option><option>Home loan</option><option>Business loan</option><option>Education loan</option></select></div>
+        <div class="field"><label>Loan amount requested (AZN)</label><input type="number" min="0" placeholder="15000"></div>
+        <div class="field"><label>Tenure</label>
+          <div class="tenure-row">
+            <input type="number" min="1" placeholder="36">
+            <select><option>Months</option><option>Years</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Purpose of loan</label><input type="text" placeholder="Home renovation"></div>
+        <div class="field"><label>Repayment frequency</label><select><option>Monthly</option><option>Quarterly</option></select></div>
+        <div class="field"><label>Collateral offered</label><select><option>None</option><option>Property</option><option>Vehicle</option><option>Fixed deposit</option><option>Other</option></select></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Estimated collateral value (AZN)</label><input type="number" min="0" placeholder="0"></div>
+      </div>
+      <p class="subsection-title">Guarantor (optional)</p>
+      <div class="field-grid" style="margin-bottom:0;">
+        <div class="field"><label>Full name</label><input type="text" placeholder="Optional"></div>
+        <div class="field"><label>Relationship to applicant</label><input type="text" placeholder="Optional"></div>
+        <div class="field"><label>Contact number</label><input type="tel" placeholder="Optional"></div>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="4">
+      <p class="section-title">Supporting documents</p>
+      <div class="checklist">
+        <label><input type="checkbox"> National ID or passport copy</label>
+        <label><input type="checkbox"> Proof of income (payslip or tax return)</label>
+        <label><input type="checkbox"> Bank statements, last 6 months</label>
+        <label><input type="checkbox"> Proof of residential address</label>
+        <label><input type="checkbox"> Passport-size photograph</label>
+        <label><input type="checkbox"> Other supporting documents</label>
+      </div>
+      <div class="field">
+        <label>Notes on documents</label>
+        <textarea rows="2" placeholder="Any missing items or follow-up needed"></textarea>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="5">
+      <p class="section-title">Specialist review</p>
+      <div class="field-grid">
+        <div class="field"><label>Credit score</label><input type="number" min="0" max="900" placeholder="720"></div>
+        <div class="field"><label>Risk rating</label><select><option>Low</option><option>Medium</option><option>High</option></select></div>
+        <div class="field"><label>Recommendation</label><select><option>Approve</option><option>Refer to credit committee</option><option>Decline</option></select></div>
+      </div>
+      <div class="field" style="margin-bottom:22px;">
+        <label>Specialist remarks</label>
+        <textarea rows="3" placeholder="Summary of assessment and any conditions"></textarea>
+      </div>
+      <div class="field-grid" style="margin-bottom:0;">
+        <div class="field"><label>Reviewing officer</label><input type="text" placeholder="Officer name"></div>
+        <div class="field"><label>Review date</label><input type="date" value="2026-06-26"></div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <button class="btn-secondary btn-back" id="btn-back">Back</button>
+      <div class="btn-group">
+        <button class="btn-secondary" id="btn-save-draft">Save draft</button>
+        <button class="btn-primary" id="btn-next">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var current = 1;
+  var total = 5;
+  var sections = document.querySelectorAll('.step-section');
+  var items = document.querySelectorAll('.step-item');
+  var backBtn = document.getElementById('btn-back');
+  var nextBtn = document.getElementById('btn-next');
+  var statusBadge = document.getElementById('status-badge');
+
+  function render(){
+    sections.forEach(function(s){
+      s.classList.toggle('active', parseInt(s.dataset.step) === current);
+    });
+    items.forEach(function(it){
+      var n = parseInt(it.dataset.step);
+      var circle = it.querySelector('.step-circle');
+      var label = it.querySelector('.step-label');
+      circle.classList.remove('active','complete');
+      label.classList.remove('active');
+      if(n < current){
+        circle.classList.add('complete');
+        circle.innerHTML = '<i class="ti ti-check" style="font-size:14px;"></i>';
+      } else if(n === current){
+        circle.classList.add('active');
+        label.classList.add('active');
+        circle.textContent = n;
+      } else {
+        circle.textContent = n;
+      }
+    });
+    backBtn.disabled = (current === 1);
+    nextBtn.textContent = (current === total) ? 'Submit application' : 'Continue';
+  }
+
+  items.forEach(function(it){
+    it.addEventListener('click', function(){
+      current = parseInt(it.dataset.step);
+      render();
+    });
+  });
+
+  backBtn.addEventListener('click', function(){
+    if(current > 1){ current -= 1; render(); }
+  });
+
+  nextBtn.addEventListener('click', function(){
+    if(current < total){
+      current += 1;
+      render();
+    } else {
+      statusBadge.textContent = 'Submitted for review';
+      statusBadge.classList.add('submitted');
+    }
+  });
+
+  document.getElementById('btn-save-draft').addEventListener('click', function(){
+    statusBadge.textContent = 'Draft saved';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SME credit analysis</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-page:#F3F4F6; --surface:#FFFFFF; --surface-muted:#F8F9FA;
+  --border:#E3E5E8; --border-strong:#C9CCD1;
+  --text-primary:#1F2430; --text-secondary:#5B6472; --text-muted:#8B93A0;
+  --accent-600:#0F6E56;
+  --success-bg:#E1F5EE; --success-text:#085041; --success-fill:#1D9E75;
+  --warning-bg:#FAEEDA; --warning-text:#633806; --warning-fill:#BA7517;
+  --danger-bg:#FCEBEB; --danger-text:#791F1F; --danger-fill:#E24B4A;
+  --font:'Inter', system-ui, -apple-system, sans-serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg-page); color:var(--text-primary); font-family:var(--font); font-size:15px; line-height:1.5; }
+.wrapper{ max-width:920px; margin:0 auto; padding:32px 20px 60px; }
+.bank-header{ display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+.bank-mark{ width:32px; height:32px; border-radius:8px; background:var(--accent-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; }
+.bank-name{ font-size:15px; font-weight:600; }
+.bank-sub{ font-size:12px; color:var(--text-secondary); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px 32px; }
+.hero{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+.label-sm{ font-size:13px; color:var(--text-secondary); margin:0 0 2px; }
+.applicant-name{ font-size:16px; font-weight:600; margin:0; }
+.applicant-sub{ font-size:13px; color:var(--text-muted); margin:4px 0 0; }
+.section-title{ font-size:16px; font-weight:600; margin:0 0 14px; }
+.cat-title{ font-size:13px; font-weight:600; color:var(--text-secondary); margin:0 0 10px; padding-top:16px; border-top:1px solid var(--border); }
+.field-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px 18px; margin-bottom:28px; }
+.field label{ display:block; font-size:13px; color:var(--text-secondary); margin-bottom:5px; font-weight:500; }
+input{ width:100%; border:1px solid var(--border-strong); border-radius:6px; padding:9px 12px; font-size:14px; font-family:var(--font); color:var(--text-primary); background:var(--surface); }
+input:focus{ outline:none; border-color:var(--accent-600); box-shadow:0 0 0 3px var(--success-bg); }
+.metric-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; margin-bottom:6px; }
+.metric-card{ background:var(--surface-muted); border-radius:10px; padding:16px 18px; }
+.metric-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+.metric-icon{ font-size:19px; color:var(--text-secondary); }
+.metric-tag{ font-size:11px; font-weight:600; padding:3px 10px; border-radius:6px; }
+.metric-label{ font-size:13px; color:var(--text-secondary); margin:0 0 5px; }
+.metric-value{ font-size:21px; font-weight:600; margin:0 0 10px; }
+.metric-track{ height:6px; border-radius:4px; background:var(--surface); overflow:hidden; }
+.metric-fill{ height:100%; width:0%; }
+.summary-strip span.strong{ color:var(--success-text); font-weight:600; }
+.summary-strip span.moderate{ color:var(--warning-text); font-weight:600; }
+.summary-strip span.weak{ color:var(--danger-text); font-weight:600; }
+.summary-strip{ font-size:13px; text-align:right; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="bank-header">
+    <div class="bank-mark"><i class="ti ti-building-bank"></i></div>
+    <div>
+      <div class="bank-name">Meridian Bank</div>
+      <div class="bank-sub">SME credit analysis</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <div>
+        <p class="label-sm">SME applicant</p>
+        <p class="applicant-name">Atlas Trading LLC — SME-2026-1042</p>
+        <p class="applicant-sub">Wholesale distribution, 7 years in business — 80,000 AZN requested for working capital</p>
+      </div>
+      <div class="summary-strip" id="summary-strip"></div>
+    </div>
+
+    <p class="section-title">Financial inputs</p>
+    <div class="field-grid">
+      <div class="field"><label>Prior year revenue (AZN)</label><input type="number" id="priorRevenue" value="620000"></div>
+      <div class="field"><label>Current year revenue (AZN)</label><input type="number" id="currentRevenue" value="715000"></div>
+      <div class="field"><label>EBITDA, current year (AZN)</label><input type="number" id="ebitda" value="92000"></div>
+      <div class="field"><label>Current assets (AZN)</label><input type="number" id="currentAssets" value="310000"></div>
+      <div class="field"><label>Current liabilities (AZN)</label><input type="number" id="currentLiabilities" value="245000"></div>
+      <div class="field"><label>Total debt, interest-bearing (AZN)</label><input type="number" id="totalDebt" value="180000"></div>
+      <div class="field"><label>Total equity (AZN)</label><input type="number" id="totalEquity" value="260000"></div>
+      <div class="field"><label>Annual interest expense (AZN)</label><input type="number" id="interestExpense" value="16000"></div>
+      <div class="field"><label>Annual debt service (AZN)</label><input type="number" id="debtService" value="58000"></div>
+    </div>
+
+    <div id="metrics-container"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var metrics = [
+    { key:'revGrowth', cat:'Growth and profitability', label:'Revenue growth, year over year', icon:'ti-trending-up',
+      formula:function(v){ return (v.currentRevenue - v.priorRevenue) / v.priorRevenue * 100; },
+      scaleMin:-20, scaleMax:40,
+      tier:function(val){ if(val>=10) return 'strong'; if(val>=0) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(1) + '%'; } },
+    { key:'ebitdaMargin', cat:'Growth and profitability', label:'EBITDA margin', icon:'ti-chart-bar',
+      formula:function(v){ return v.ebitda / v.currentRevenue * 100; },
+      scaleMin:0, scaleMax:30,
+      tier:function(val){ if(val>=15) return 'strong'; if(val>=8) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(1) + '%'; } },
+    { key:'currentRatio', cat:'Liquidity', label:'Current ratio', icon:'ti-droplet',
+      formula:function(v){ return v.currentAssets / v.currentLiabilities; },
+      scaleMin:0, scaleMax:3,
+      tier:function(val){ if(val>=1.5) return 'strong'; if(val>=1.0) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(2) + 'x'; } },
+    { key:'workingCapital', cat:'Liquidity', label:'Working capital', icon:'ti-wallet',
+      formula:function(v){ return v.currentAssets - v.currentLiabilities; },
+      scaleMin:null, scaleMax:null,
+      tier:function(val){ return val>=0 ? 'strong' : 'weak'; },
+      format:function(val){ return Math.round(val).toLocaleString() + ' AZN'; } },
+    { key:'debtToEquity', cat:'Leverage', label:'Debt-to-equity ratio', icon:'ti-scale',
+      formula:function(v){ return v.totalDebt / v.totalEquity; },
+      scaleMin:0, scaleMax:5,
+      tier:function(val){ if(val<=1.5) return 'strong'; if(val<=3) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(2) + 'x'; } },
+    { key:'debtToEbitda', cat:'Leverage', label:'Debt-to-EBITDA', icon:'ti-stack-2',
+      formula:function(v){ return v.totalDebt / v.ebitda; },
+      scaleMin:0, scaleMax:8,
+      tier:function(val){ if(val<=3) return 'strong'; if(val<=5) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(2) + 'x'; } },
+    { key:'interestCoverage', cat:'Repayment capacity', label:'Interest coverage ratio', icon:'ti-shield-check',
+      formula:function(v){ return v.ebitda / v.interestExpense; },
+      scaleMin:0, scaleMax:6,
+      tier:function(val){ if(val>=3) return 'strong'; if(val>=1.5) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(2) + 'x'; } },
+    { key:'dscr', cat:'Repayment capacity', label:'Debt service coverage ratio', icon:'ti-receipt',
+      formula:function(v){ return v.ebitda / v.debtService; },
+      scaleMin:0, scaleMax:2,
+      tier:function(val){ if(val>=1.25) return 'strong'; if(val>=1.0) return 'moderate'; return 'weak'; },
+      format:function(val){ return val.toFixed(2) + 'x'; } }
+  ];
+
+  var tierLabel = { strong:'Strong', moderate:'Moderate', weak:'Weak' };
+  function tierVars(t){
+    if(t === 'strong') return { bg:'var(--success-bg)', text:'var(--success-text)', fill:'var(--success-fill)' };
+    if(t === 'moderate') return { bg:'var(--warning-bg)', text:'var(--warning-text)', fill:'var(--warning-fill)' };
+    return { bg:'var(--danger-bg)', text:'var(--danger-text)', fill:'var(--danger-fill)' };
+  }
+
+  var inputIds = ['priorRevenue','currentRevenue','ebitda','currentAssets','currentLiabilities','totalDebt','totalEquity','interestExpense','debtService'];
+
+  var container = document.getElementById('metrics-container');
+  var cats = [];
+  var catMap = {};
+  metrics.forEach(function(m){
+    if(!catMap[m.cat]){ catMap[m.cat] = []; cats.push(m.cat); }
+    catMap[m.cat].push(m);
+  });
+
+  cats.forEach(function(cat){
+    var sec = document.createElement('p');
+    sec.className = 'cat-title';
+    sec.textContent = cat;
+    container.appendChild(sec);
+
+    var grid = document.createElement('div');
+    grid.className = 'metric-grid';
+
+    catMap[cat].forEach(function(m){
+      var card = document.createElement('div');
+      card.className = 'metric-card';
+      card.innerHTML =
+        '<div class="metric-top">' +
+          '<i class="ti ' + m.icon + ' metric-icon"></i>' +
+          '<span class="metric-tag" id="tag-' + m.key + '"></span>' +
+        '</div>' +
+        '<p class="metric-label">' + m.label + '</p>' +
+        '<p class="metric-value" id="val-' + m.key + '">–</p>' +
+        (m.scaleMin === null ? '' :
+          '<div class="metric-track"><div class="metric-fill" id="fill-' + m.key + '"></div></div>');
+      grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+  });
+
+  function recalc(){
+    var v = {};
+    inputIds.forEach(function(id){ v[id] = parseFloat(document.getElementById(id).value) || 0; });
+
+    var counts = { strong:0, moderate:0, weak:0 };
+
+    metrics.forEach(function(m){
+      var val = m.formula(v);
+      var t = m.tier(val);
+      counts[t]++;
+      var tv = tierVars(t);
+
+      var valEl = document.getElementById('val-' + m.key);
+      valEl.textContent = m.format(val);
+      valEl.style.color = tv.text;
+
+      var tag = document.getElementById('tag-' + m.key);
+      tag.textContent = tierLabel[t];
+      tag.style.background = tv.bg;
+      tag.style.color = tv.text;
+
+      if(m.scaleMin !== null){
+        var pct = Math.max(0, Math.min(1, (val - m.scaleMin) / (m.scaleMax - m.scaleMin))) * 100;
+        var fillEl = document.getElementById('fill-' + m.key);
+        fillEl.style.width = pct.toFixed(0) + '%';
+        fillEl.style.background = tv.fill;
+      }
+    });
+
+    document.getElementById('summary-strip').innerHTML =
+      '<span class="strong">' + counts.strong + ' strong</span> · ' +
+      '<span class="moderate">' + counts.moderate + ' moderate</span> · ' +
+      '<span class="weak">' + counts.weak + ' weak</span>';
+  }
+
+  inputIds.forEach(function(id){
+    document.getElementById(id).addEventListener('input', recalc);
+  });
+
+  recalc();
+})();
+</script>
+</body>
+</html>

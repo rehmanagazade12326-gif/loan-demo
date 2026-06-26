@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SME Lending – Document Checklist</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f0ede8;
+    --surface-1: #f7f5f2;
+    --surface-2: #ffffff;
+    --text-primary: #1a1a18;
+    --text-secondary: #5a5955;
+    --text-muted: #9a9890;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --bg-accent: #e6f1fb;
+    --text-accent: #185fa5;
+    --fill-accent: #378add;
+    --fill-accent-hover: #185fa5;
+    --on-accent: #ffffff;
+    --bg-success: #eaf3de;
+    --text-success: #3b6d11;
+    --bg-warning: #faeeda;
+    --text-warning: #854f0b;
+    --bg-danger: #fcebeb;
+    --text-danger: #a32d2d;
+    --border-accent: #85b7eb;
+    --border-danger: #f09595;
+    --radius: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1a1917;
+      --surface-1: #232220;
+      --surface-2: #2d2c2a;
+      --text-primary: #f0ede8;
+      --text-secondary: #b0ada8;
+      --text-muted: #6e6c68;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+      --bg-accent: #0c447c;
+      --text-accent: #85b7eb;
+      --fill-accent: #378add;
+      --fill-accent-hover: #85b7eb;
+      --on-accent: #ffffff;
+      --bg-success: #173404;
+      --text-success: #97c459;
+      --bg-warning: #412402;
+      --text-warning: #ef9f27;
+      --bg-danger: #501313;
+      --text-danger: #f09595;
+      --border-accent: #185fa5;
+      --border-danger: #a32d2d;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .topnav {
+    background: var(--surface-2);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+  }
+  .nav-brand { font-size: 15px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+  .nav-brand i { color: var(--text-accent); font-size: 18px; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-accent); color: var(--text-accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; }
+
+  .page { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+  .topbar-left { display: flex; flex-direction: column; gap: 5px; }
+  .breadcrumb { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .page-title { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn { font-size: 13px; padding: 8px 15px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-2); color: var(--text-primary); cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: var(--font-sans); }
+  .btn:hover { background: var(--surface-1); }
+  .btn-accent { background: var(--fill-accent); color: var(--on-accent); border-color: var(--fill-accent); }
+  .btn-accent:hover { background: var(--fill-accent-hover); border-color: var(--fill-accent-hover); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--surface-1); border-radius: var(--radius); padding: 14px 16px; }
+  .metric-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .metric-value { font-size: 24px; font-weight: 500; color: var(--text-primary); }
+  .metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .metric-value.green { color: var(--text-success); }
+  .metric-value.red { color: var(--text-danger); }
+  .metric-value.amber { color: var(--text-warning); }
+
+  .customer-bar { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 18px 22px; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-accent); color: var(--text-accent); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0; }
+  .customer-info { flex: 1; min-width: 160px; }
+  .customer-name { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+  .customer-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .customer-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+  .tag-blue { background: var(--bg-accent); color: var(--text-accent); }
+  .tag-amber { background: var(--bg-warning); color: var(--text-warning); }
+  .tag-green { background: var(--bg-success); color: var(--text-success); }
+  .tag-gray { background: var(--surface-1); color: var(--text-secondary); border: 0.5px solid var(--border); }
+  .deadline-box { background: var(--bg-danger); border: 0.5px solid var(--border-danger); border-radius: var(--radius); padding: 12px 18px; text-align: center; min-width: 140px; }
+  .deadline-label { font-size: 11px; color: var(--text-danger); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .deadline-date { font-size: 17px; font-weight: 500; color: var(--text-danger); }
+  .deadline-days { font-size: 11px; color: var(--text-danger); margin-top: 3px; }
+
+  .progress-bar-wrap { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 1.25rem; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .progress-pct { font-size: 13px; font-weight: 500; color: var(--text-accent); }
+  .bar-track { height: 8px; background: var(--surface-0); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: #ef9f27; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.75rem; flex-wrap: wrap; gap: 8px; }
+  .section-title { font-size: 14px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 7px; }
+  .count-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; background: var(--bg-accent); color: var(--text-accent); }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 0.5px solid var(--border-strong); background: var(--surface-2); color: var(--text-secondary); cursor: pointer; font-family: var(--font-sans); }
+  .filter-btn.active { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+
+  .doc-list { display: flex; flex-direction: column; gap: 6px; }
+  .doc-card { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+  .doc-card:hover { border-color: var(--border-strong); }
+  .doc-card.overdue { border-left: 3px solid #e24b4a; border-radius: 0 var(--radius) var(--radius) 0; }
+  .doc-icon { width: 34px; height: 34px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .icon-done { background: var(--bg-success); color: var(--text-success); }
+  .icon-pending { background: var(--bg-warning); color: var(--text-warning); }
+  .icon-missing { background: var(--bg-danger); color: var(--text-danger); }
+  .icon-review { background: var(--bg-accent); color: var(--text-accent); }
+  .doc-body { flex: 1; min-width: 0; }
+  .doc-name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .doc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .status-pill { font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; white-space: nowrap; }
+  .s-done { background: var(--bg-success); color: var(--text-success); }
+  .s-pending { background: var(--bg-warning); color: var(--text-warning); }
+  .s-missing { background: var(--bg-danger); color: var(--text-danger); }
+  .s-review { background: var(--bg-accent); color: var(--text-accent); }
+  .action-btn { width: 30px; height: 30px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface-1); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); font-size: 15px; }
+  .action-btn:hover { background: var(--surface-0); border-color: var(--border-strong); }
+
+  .notes-box { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-top: 1.25rem; }
+  .notes-title { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+  .note-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .note-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .note-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); margin-top: 7px; flex-shrink: 0; }
+  .note-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  .note-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-brand">
+    <i class="ti ti-building-bank"></i>
+    SME Lending Portal
+  </div>
+  <div class="nav-right">
+    <span style="font-size:12px;color:var(--text-muted);">N. Mammadova</span>
+    <div class="nav-avatar">NM</div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <i class="ti ti-building-bank"></i> SME Lending
+        <i class="ti ti-chevron-right" style="font-size:10px"></i>
+        Applications
+        <i class="ti ti-chevron-right" style="font-size:10px"></i>
+        Documentation stage
+      </div>
+      <div class="page-title">Document checklist</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn"><i class="ti ti-send"></i> Send reminder</button>
+      <button class="btn btn-accent"><i class="ti ti-sparkles"></i> AI assist</button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="metric">
+      <div class="metric-label">Total required</div>
+      <div class="metric-value">14</div>
+      <div class="metric-sub">documents</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Completed</div>
+      <div class="metric-value green">8</div>
+      <div class="metric-sub">57% done</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">In review</div>
+      <div class="metric-value amber">2</div>
+      <div class="metric-sub">awaiting approval</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Missing</div>
+      <div class="metric-value red">4</div>
+      <div class="metric-sub">action needed</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Days remaining</div>
+      <div class="metric-value red">7</div>
+      <div class="metric-sub">until deadline</div>
+    </div>
+  </div>
+
+  <div class="customer-bar">
+    <div class="avatar">CF</div>
+    <div class="customer-info">
+      <div class="customer-name">Caspian Foods Ltd</div>
+      <div class="customer-meta">App #LN-2024-4471 &nbsp;·&nbsp; Loan request: ₼ 850,000 &nbsp;·&nbsp; Officer: N. Mammadova</div>
+    </div>
+    <div class="customer-tags">
+      <span class="tag tag-blue">Trade finance</span>
+      <span class="tag tag-amber">Medium risk</span>
+      <span class="tag tag-gray">Stage 2 of 4</span>
+      <span class="tag tag-green">KYC passed</span>
+    </div>
+    <div class="deadline-box">
+      <div class="deadline-label"><i class="ti ti-calendar-due"></i> Customer deadline</div>
+      <div class="deadline-date">3 Jul 2026</div>
+      <div class="deadline-days">7 days left</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-header">
+      <span class="progress-title">Overall document completeness</span>
+      <span class="progress-pct">57%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width: 57%"></div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">
+      <i class="ti ti-files"></i>
+      Documents
+      <span class="count-badge">14 total</span>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterDocs('all', this)">All</button>
+      <button class="filter-btn" onclick="filterDocs('done', this)">Completed</button>
+      <button class="filter-btn" onclick="filterDocs('review', this)">In review</button>
+      <button class="filter-btn" onclick="filterDocs('pending', this)">Pending</button>
+      <button class="filter-btn" onclick="filterDocs('missing', this)">Missing</button>
+    </div>
+  </div>
+
+  <div class="doc-list" id="doc-list"></div>
+
+  <div class="notes-box">
+    <div class="notes-title"><i class="ti ti-message-dots"></i> Specialist notes</div>
+    <div class="note-item">
+      <div class="note-dot"></div>
+      <div>
+        <div class="note-text">Customer confirmed audited financials for FY2023 are being prepared by their accountant. Expected by 29 Jun.</div>
+        <div class="note-time">Today, 10:14 — N. Mammadova</div>
+      </div>
+    </div>
+    <div class="note-item">
+      <div class="note-dot"></div>
+      <div>
+        <div class="note-text">Business license copy received via email — uploaded manually. Pending verification by compliance.</div>
+        <div class="note-time">Yesterday, 15:42 — A. Rzayev</div>
+      </div>
+    </div>
+    <div class="note-item">
+      <div class="note-dot"></div>
+      <div>
+        <div class="note-text">Collateral valuation report scheduled for 28 Jun. Third-party appraiser confirmed.</div>
+        <div class="note-time">23 Jun — N. Mammadova</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const docs = [
+  { name: "Business registration certificate", category: "Legal", status: "done", uploaded: "12 Jun 2026", reviewer: "A. Rzayev", mandatory: true },
+  { name: "Company charter / articles of incorporation", category: "Legal", status: "done", uploaded: "12 Jun 2026", reviewer: "A. Rzayev", mandatory: true },
+  { name: "Tax identification number (TIN)", category: "Legal", status: "done", uploaded: "14 Jun 2026", reviewer: "System", mandatory: true },
+  { name: "Business license (activity permit)", category: "Legal", status: "review", uploaded: "25 Jun 2026", reviewer: "Compliance", mandatory: true },
+  { name: "Audited financial statements FY2023", category: "Financial", status: "missing", due: "29 Jun 2026", mandatory: true },
+  { name: "Audited financial statements FY2022", category: "Financial", status: "done", uploaded: "10 Jun 2026", reviewer: "Credit dept", mandatory: true },
+  { name: "Bank statements – last 12 months", category: "Financial", status: "done", uploaded: "11 Jun 2026", reviewer: "Credit dept", mandatory: true },
+  { name: "Cash flow forecast (12-month)", category: "Financial", status: "pending", due: "30 Jun 2026", mandatory: true },
+  { name: "Collateral valuation report", category: "Collateral", status: "pending", due: "28 Jun 2026", mandatory: true },
+  { name: "Collateral ownership documents", category: "Collateral", status: "done", uploaded: "15 Jun 2026", reviewer: "Legal dept", mandatory: true },
+  { name: "Director passport copies (x2)", category: "KYC/AML", status: "done", uploaded: "09 Jun 2026", reviewer: "Compliance", mandatory: true },
+  { name: "Beneficial ownership declaration", category: "KYC/AML", status: "done", uploaded: "09 Jun 2026", reviewer: "Compliance", mandatory: true },
+  { name: "Trade contract / purchase orders", category: "Business", status: "review", uploaded: "24 Jun 2026", reviewer: "Credit dept", mandatory: false },
+  { name: "Business plan / feasibility study", category: "Business", status: "missing", due: "2 Jul 2026", mandatory: false },
+];
+
+const iconMap = { done: "ti-circle-check", review: "ti-clock-hour-4", pending: "ti-hourglass", missing: "ti-circle-x" };
+const iconClass = { done: "icon-done", review: "icon-review", pending: "icon-pending", missing: "icon-missing" };
+const pillClass = { done: "s-done", review: "s-review", pending: "s-pending", missing: "s-missing" };
+const pillLabel = { done: "Completed", review: "In review", pending: "Pending", missing: "Missing" };
+
+function renderDocs(filter) {
+  const list = document.getElementById('doc-list');
+  const filtered = filter === 'all' ? docs : docs.filter(d => d.status === filter);
+  list.innerHTML = filtered.map(d => {
+    const overdue = d.status === 'missing' ? 'overdue' : '';
+    const meta = d.status === 'done'
+      ? `<span>${d.category}</span><span>Uploaded ${d.uploaded}</span><span>Verified by ${d.reviewer}</span>`
+      : d.status === 'review'
+      ? `<span>${d.category}</span><span>Uploaded ${d.uploaded}</span><span>Under review: ${d.reviewer}</span>`
+      : `<span>${d.category}</span><span>Due: ${d.due || '—'}</span>${d.mandatory ? '<span style="color:var(--text-danger)">Required</span>' : '<span>Optional</span>'}`;
+    return `
+    <div class="doc-card ${overdue}">
+      <div class="doc-icon ${iconClass[d.status]}"><i class="ti ${iconMap[d.status]}"></i></div>
+      <div class="doc-body">
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">${meta}</div>
+      </div>
+      <div class="doc-right">
+        <span class="status-pill ${pillClass[d.status]}">${pillLabel[d.status]}</span>
+        <div class="action-btn" title="Upload / view"><i class="ti ti-upload"></i></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterDocs(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDocs(filter);
+}
+
+renderDocs('all');
+</script>
+</body>
+</html>

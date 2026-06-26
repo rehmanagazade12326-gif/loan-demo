@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan scoring model</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-page:#F3F4F6; --surface:#FFFFFF; --surface-muted:#F8F9FA;
+  --border:#E3E5E8; --border-strong:#C9CCD1;
+  --text-primary:#1F2430; --text-secondary:#5B6472; --text-muted:#8B93A0;
+  --accent-600:#0F6E56;
+  --success-bg:#E1F5EE; --success-border:#0F6E56; --success-text:#085041; --success-fill:#1D9E75;
+  --warning-bg:#FAEEDA; --warning-border:#854F0B; --warning-text:#633806; --warning-fill:#BA7517;
+  --danger-bg:#FCEBEB; --danger-border:#A32D2D; --danger-text:#791F1F; --danger-fill:#E24B4A;
+  --font:'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif:'Source Serif 4', Georgia, serif;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg-page); color:var(--text-primary); font-family:var(--font); font-size:15px; line-height:1.5; }
+.wrapper{ max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+.bank-header{ display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+.bank-mark{ width:32px; height:32px; border-radius:8px; background:var(--accent-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; }
+.bank-name{ font-size:15px; font-weight:600; }
+.bank-sub{ font-size:12px; color:var(--text-secondary); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px 32px; }
+.hero{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+.label-sm{ font-size:13px; color:var(--text-secondary); margin:0 0 2px; }
+.applicant-name{ font-size:16px; font-weight:600; margin:0; }
+.applicant-sub{ font-size:13px; color:var(--text-muted); margin:4px 0 0; }
+.score-hero{ font-family:var(--font-serif); font-size:48px; font-weight:500; margin:0; line-height:1; text-align:right; }
+.decision-badge{ display:inline-block; margin-top:6px; font-size:12px; font-weight:500; padding:4px 12px; border-radius:6px; border:1px solid; }
+.meter-wrap{ margin-bottom:32px; }
+.meter-track{ position:relative; height:10px; }
+.meter-zones{ position:absolute; inset:0; border-radius:6px; overflow:hidden; display:flex; }
+.meter-marker{ position:absolute; top:50%; left:0%; width:12px; height:12px; border-radius:50%; border:2px solid var(--surface); transform:translate(-50%,-50%); }
+.meter-labels{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:6px; }
+.factor-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.factor-row:last-child{ border-bottom:none; }
+.factor-icon{ font-size:18px; color:var(--text-secondary); flex-shrink:0; }
+.factor-main{ flex:1; min-width:0; }
+.factor-top{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; gap:8px; }
+.factor-weight{ color:var(--text-muted); font-size:12px; }
+.factor-score{ color:var(--text-secondary); font-size:13px; white-space:nowrap; }
+.factor-bar-track{ height:6px; border-radius:4px; background:var(--surface-muted); overflow:hidden; }
+.factor-bar-fill{ height:100%; }
+.factor-detail{ font-size:12px; color:var(--text-muted); margin:5px 0 0; }
+.factor-points{ text-align:right; min-width:52px; flex-shrink:0; }
+.factor-points .pts{ font-size:14px; font-weight:600; margin:0; }
+.factor-points .lbl{ font-size:11px; color:var(--text-muted); margin:0; }
+.decision-section{ margin-top:24px; padding-top:20px; border-top:1px solid var(--border); }
+.decision-buttons{ display:flex; gap:10px; flex-wrap:wrap; }
+button{ font-family:var(--font); font-size:14px; font-weight:500; padding:9px 18px; border-radius:6px; cursor:pointer; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); transition:all .15s; }
+button.selected{ border-width:1px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="bank-header">
+    <div class="bank-mark"><i class="ti ti-building-bank"></i></div>
+    <div>
+      <div class="bank-name">Meridian Bank</div>
+      <div class="bank-sub">Loan scoring model</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <div>
+        <p class="label-sm">Applicant</p>
+        <p class="applicant-name">Jordan Reyes — LN-2026-04821</p>
+        <p class="applicant-sub">Personal loan, 15,000 AZN requested over 36 months</p>
+      </div>
+      <div>
+        <p class="label-sm" style="text-align:right;">Overall score</p>
+        <p class="score-hero" id="score-hero">–</p>
+        <div style="text-align:right;"><span class="decision-badge" id="decision-badge"></span></div>
+      </div>
+    </div>
+
+    <div class="meter-wrap">
+      <div class="meter-track">
+        <div class="meter-zones">
+          <div style="flex:50; background:var(--danger-bg);"></div>
+          <div style="flex:25; background:var(--warning-bg);"></div>
+          <div style="flex:25; background:var(--success-bg);"></div>
+        </div>
+        <div class="meter-marker" id="score-marker"></div>
+      </div>
+      <div class="meter-labels">
+        <span>0 — decline</span>
+        <span>50 — refer</span>
+        <span>75 — approve</span>
+        <span>100</span>
+      </div>
+    </div>
+
+    <div id="factor-list"></div>
+
+    <div class="decision-section">
+      <p class="label-sm" style="margin-bottom:10px;">Specialist decision</p>
+      <div class="decision-buttons" id="decision-buttons">
+        <button data-decision="approve" type="button">Approve</button>
+        <button data-decision="refer" type="button">Refer to credit committee</button>
+        <button data-decision="decline" type="button">Decline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var factors = [
+    { name: 'Credit history', icon: 'ti-credit-card', weight: 25, score: 82, detail: 'Credit score 742, good standing' },
+    { name: 'Debt-to-income ratio', icon: 'ti-scale', weight: 20, score: 75, detail: '28% of monthly income' },
+    { name: 'Employment stability', icon: 'ti-briefcase', weight: 20, score: 70, detail: '4.5 years, salaried' },
+    { name: 'Collateral coverage', icon: 'ti-shield-check', weight: 15, score: 55, detail: '60% of loan value' },
+    { name: 'Banking relationship', icon: 'ti-building-bank', weight: 10, score: 85, detail: '6 years, active accounts' },
+    { name: 'Repayment history', icon: 'ti-history', weight: 10, score: 78, detail: '1 minor delay in 24 months' }
+  ];
+
+  function tier(score){
+    if(score >= 75) return { bg: 'var(--success-bg)', border: 'var(--success-border)', text: 'var(--success-text)', fill: 'var(--success-fill)' };
+    if(score >= 50) return { bg: 'var(--warning-bg)', border: 'var(--warning-border)', text: 'var(--warning-text)', fill: 'var(--warning-fill)' };
+    return { bg: 'var(--danger-bg)', border: 'var(--danger-border)', text: 'var(--danger-text)', fill: 'var(--danger-fill)' };
+  }
+
+  var list = document.getElementById('factor-list');
+  var total = 0;
+
+  factors.forEach(function(f){
+    var contribution = (f.weight / 100) * f.score;
+    total += contribution;
+    var t = tier(f.score);
+
+    var row = document.createElement('div');
+    row.className = 'factor-row';
+    row.innerHTML =
+      '<i class="ti ' + f.icon + ' factor-icon"></i>' +
+      '<div class="factor-main">' +
+        '<div class="factor-top">' +
+          '<span>' + f.name + ' <span class="factor-weight">' + f.weight + '% weight</span></span>' +
+          '<span class="factor-score">' + f.score + '/100</span>' +
+        '</div>' +
+        '<div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + f.score + '%; background:' + t.fill + ';"></div></div>' +
+        '<p class="factor-detail">' + f.detail + '</p>' +
+      '</div>' +
+      '<div class="factor-points"><p class="pts">' + contribution.toFixed(1) + '</p><p class="lbl">points</p></div>';
+
+    list.appendChild(row);
+  });
+
+  var roundedTotal = Math.round(total);
+  var t = tier(roundedTotal);
+  var decisionMap = { approve: 'Approve', refer: 'Refer to credit committee', decline: 'Decline' };
+  var recommendedKey = roundedTotal >= 75 ? 'approve' : (roundedTotal >= 50 ? 'refer' : 'decline');
+
+  var hero = document.getElementById('score-hero');
+  hero.textContent = roundedTotal;
+  hero.style.color = t.text;
+
+  var badge = document.getElementById('decision-badge');
+  badge.textContent = 'Recommended: ' + decisionMap[recommendedKey];
+  badge.style.background = t.bg;
+  badge.style.color = t.text;
+  badge.style.borderColor = t.border;
+
+  var marker = document.getElementById('score-marker');
+  marker.style.left = roundedTotal + '%';
+  marker.style.background = t.text;
+
+  var buttons = document.querySelectorAll('#decision-buttons button');
+  function selectDecision(key){
+    buttons.forEach(function(b){
+      var refScore = b.dataset.decision === 'approve' ? 100 : (b.dataset.decision === 'refer' ? 60 : 0);
+      var bt = tier(refScore);
+      if(b.dataset.decision === key){
+        b.classList.add('selected');
+        b.style.borderColor = bt.border;
+        b.style.background = bt.bg;
+        b.style.color = bt.text;
+      } else {
+        b.classList.remove('selected');
+        b.style.borderColor = '';
+        b.style.background = '';
+        b.style.color = '';
+      }
+    });
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ selectDecision(b.dataset.decision); });
+  });
+  selectDecision(recommendedKey);
+})();
+</script>
+</body>
+</html>
